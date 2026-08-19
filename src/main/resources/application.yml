@@ -1,0 +1,48 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/laborflow}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASS:password}
+    hikari:
+      maximum-pool-size: 10
+      max-lifetime: 290000        # under Postgres/Supabase idle cutoff so we never hand out a dead connection
+      keepalive-time: 120000
+      connection-timeout: 30000
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+  redis:
+    host: ${REDIS_HOST:localhost}
+    port: ${REDIS_PORT:6379}
+    connect-timeout: 2000   # LF-202: prevent startup hang if Redis is down
+  data:
+    web:
+      pageable:
+        default-page-size: 20
+        max-page-size: 100
+
+server:
+  error:
+    include-message: always
+    include-binding-errors: always
+
+cors:
+  allowed-origins: ${CORS_ORIGINS:http://localhost:3000,http://localhost:5173}
+
+# External minimum-wage API (LF-205): bounded timeouts so a slow upstream can't pin a thread
+minwage:
+  api:
+    url: ${MINWAGE_API_URL:https://api.data.gov.in/resource/minwage}
+    connect-timeout-ms: 1000
+    read-timeout-ms: 2000
+    fallback-rate: 563.00
+
+logging:
+  level:
+    com.example.demo: DEBUG
+    org.springframework.cache: WARN

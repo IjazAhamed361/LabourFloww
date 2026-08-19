@@ -1,0 +1,26 @@
+spring:
+  datasource:
+    # Use Supabase PgBouncer pooler port 6543 (NOT 5432)
+    # ?pgbouncer=true disables prepared statements, required for transaction-mode pooling
+    url: ${SUPABASE_URL:jdbc:postgresql://db.xxx.supabase.co:6543/postgres?pgbouncer=true}
+    username: ${SUPABASE_USER:postgres}
+    password: ${SUPABASE_PASS:}
+    hikari:
+      # LF-205: tuned for Supabase/PgBouncer idle connection drops
+      maximum-pool-size: 5        # keep low — Supabase free tier has limits
+      max-lifetime: 240000        # 4m — under Supabase's idle kill at ~5m
+      keepalive-time: 60000       # ping every 60s
+      connection-timeout: 30000
+      idle-timeout: 120000
+  jpa:
+    hibernate:
+      ddl-auto: validate          # staging: validate only, never auto-create
+    show-sql: false
+  redis:
+    host: ${REDIS_HOST:}
+    port: ${REDIS_PORT:6379}
+    password: ${REDIS_PASS:}
+    connect-timeout: 2000
+
+cors:
+  allowed-origins: ${CORS_ORIGINS:https://your-frontend.vercel.app}

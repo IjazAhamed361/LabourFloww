@@ -1,0 +1,10 @@
+target/
+.git/
+.idea/
+*.iml
+docs/
+README.md
+*.ps1
+.mvn/
+mvnw
+mvnw.cmd
